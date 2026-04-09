@@ -2,27 +2,22 @@ services:
   backend:
     build:
       context: ./backend
-      network: host
-    network_mode: "host"
     volumes:
       - ./backend:/app
       - ./static:/app/static
     environment:
-      - DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+      - DATABASE_URL=postgresql://user:password@db:5432/dbname
     depends_on:
       - db
 
   frontend:
     build:
       context: ./frontend
-      network: host
-    network_mode: "host"
     depends_on:
       - backend
 
   db:
     image: postgres:15
-    network_mode: "host"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
@@ -32,7 +27,8 @@ services:
 
   caddy:
     image: caddy:2
-    network_mode: "host"
+    ports:
+      - "8080:8080"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
